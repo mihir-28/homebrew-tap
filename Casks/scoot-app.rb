@@ -1,4 +1,4 @@
-cask "scoot-android" do
+cask "scoot-app" do
   version "0.3"
   sha256 "4e870f73bedc0ffef668d6cdc46b8ae35211f099003d9dff0a1b4aa17156c428"
 
