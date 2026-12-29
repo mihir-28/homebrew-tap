@@ -1,0 +1,36 @@
+# Keeps the Scoot cask on the latest release. Runs every hour, or right away with:
+#   gh workflow run update.yml -R mihir-28/homebrew-tap
+name: Update Scoot
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Follow the latest release
+        run: |
+          set -euo pipefail
+          read -r tag digest < <(gh api repos/mihir-28/scoot/releases/latest \
+            --jq '.tag_name + " " + (.assets[] | select(.name == "Scoot.zip") | .digest)')
+          version=${tag#v} sha=${digest#sha256:}
+          [[ $version =~ ^[0-9]+(\.[0-9]+)*$ && $sha =~ ^[0-9a-f]{64}$ ]] || { echo "Unexpected release: $tag $digest"; exit 1; }
+          sed -i -E "s/^  version \".*\"/  version \"$version\"/; s/^  sha256 \".*\"/  sha256 \"$sha\"/" Casks/scoot-app.rb
+          grep -q "version \"$version\"" Casks/scoot-app.rb && grep -q "sha256 \"$sha\"" Casks/scoot-app.rb
+          if git diff --quiet; then echo "Already on $version"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update Scoot to $version"
+          git push
+      # GitHub switches scheduled workflows off after 60 days without a commit. This starts the count again.
+      - name: Stay switched on
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/enable"
