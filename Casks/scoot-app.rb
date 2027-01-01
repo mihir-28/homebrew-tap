@@ -1,6 +1,6 @@
 cask "scoot-app" do
-  version "0.16"
-  sha256 "b9c24d6a0883268943911b3e5e614bd81996d6325766488fbf85aee09276a3ea"
+  version "0.19"
+  sha256 "d48197435d872cd70586bb4b20967e776b85b2af2759eb75a40755ddbb2e070e"
 
   url "https://github.com/mihir-28/scoot/releases/download/v#{version}/Scoot.zip"
   name "Scoot"
